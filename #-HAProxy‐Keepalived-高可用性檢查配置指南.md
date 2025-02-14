@@ -59,8 +59,25 @@ check_stats_page() {
     return 0
 }
 
+
 # 主檢查
-if ! check_process || ! check_stats_page; then
+PROCESS_CHECK=$(check_process)
+PROCESS_STATUS=$?
+
+STATS_CHECK=$(check_stats_page)
+STATS_STATUS=$?
+
+# 如果任一檢查失敗，輸出相應的錯誤信息
+if [ $PROCESS_STATUS -eq 1 ]; then
+    echo "$PROCESS_CHECK"
+fi
+
+if [ $STATS_STATUS -eq 1 ]; then
+    echo "$STATS_CHECK"
+fi
+
+# 如果任一檢查失敗，則退出
+if [ $PROCESS_STATUS -eq 1 ] || [ $STATS_STATUS -eq 1 ]; then
     exit 1
 fi
 
