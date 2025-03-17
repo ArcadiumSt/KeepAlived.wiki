@@ -95,6 +95,7 @@ fi
 log_message "HAProxy 運行正常" "INFO"
 exit 0
 
+
 ````
 
 ### **添加執行權限**：
@@ -170,17 +171,15 @@ sudo grep keepalived_check /var/log/syslog
 #!/bin/bash
 
 # Telegram 配置
-BOT_TOKEN="*********************************7r639U"
-CHAT_ID="-*******************"
+BOT_TOKEN="6389956284:AAFjYyMovPQugk12dJ7s7zcimxizD7r639U"
+CHAT_ID="-1002436522206"
 HOSTNAME=$(hostname)
 DATE=$(date "+%Y-%m-%d %H:%M:%S")
 
 # 參數
 STATE=${1:-"未知狀態"}
-INSTANCE=${2:-"未知實例"}
-PRIORITY=${3:-"未知優先級"}
-INTERFACE=${4:-"未知接口"}
-VIP=${5:-"未知虛擬IP"}
+INTERFACE=${2:-"未知接口"}
+INSTANCE=${3:-"default"}  # 添加 INSTANCE 參數
 
 # 狀態文件路徑
 STATE_FILE="/var/run/keepalived_${INSTANCE}_state"
@@ -189,7 +188,7 @@ STATE_FILE="/var/run/keepalived_${INSTANCE}_state"
 if [ -f "$STATE_FILE" ]; then
     PREV_STATE=$(cat "$STATE_FILE")
 else
-    PREV_STATE="UNKNOWN"
+    PREV_STATE="UNKNOWN" 
 fi
 
 # 保存當前狀態
@@ -198,40 +197,18 @@ echo "$STATE" > "$STATE_FILE"
 # 判斷移轉方向
 TRANSITION=""
 if [ "$PREV_STATE" != "$STATE" ]; then
-    if [ "$STATE" = "MASTER" ]; then
-        if [ "$PREV_STATE" = "FAULT" ]; then
-            TRANSITION="⬆️ 服務從故障中恢復並成為主節點 (FAULT → MASTER)"
-        else
-            TRANSITION="⬆️ 服務移轉回本機 (${PREV_STATE} → MASTER)"
-        fi
-    elif [ "$STATE" = "BACKUP" ]; then
-        if [ "$PREV_STATE" = "FAULT" ]; then
-            TRANSITION="⬆️ 服務從故障中恢復為備用節點 (FAULT → BACKUP)"
-        else
-            TRANSITION="⬇️ 服務移轉至其他節點 (${PREV_STATE} → BACKUP)"
-        fi
-    elif [ "$STATE" = "FAULT" ]; then
-        TRANSITION="️⚠️ 服務進入故障狀態 (${PREV_STATE} → FAULT)"
-    else
-        TRANSITION="⚠️ 狀態變更 (${PREV_STATE} → ${STATE})"
-    fi
+    TRANSITION="(${PREV_STATE} → ${STATE})"
 else
-    TRANSITION=" 狀態重新確認 (${STATE})"
+    TRANSITION="狀態重新確認 (${STATE})"
 fi
 
 # 構建訊息
-MESSAGE="<b>⚠️ Keepalived 狀態變更通知 ⚠️</b>
-----------------------------------
- <b>時間:</b> ${DATE}
- <b>主機:</b> ${HOSTNAME}
- <b>變更:</b> ${TRANSITION}
- <b>實例:</b> ${INSTANCE}
- <b>狀態:</b> <code>${STATE}</code>
- <b>優先級:</b> ${PRIORITY}
- <b>接口:</b> ${INTERFACE}
- <b>虛擬IP:</b> ${VIP}
-----------------------------------"
-
+MESSAGE="<pre><code class=\"language-KeepAlived\">----------------------------------
+ 時間: ${DATE}
+ 主機: ${HOSTNAME}
+ 狀態變更: ${TRANSITION}
+ 接口: ${INTERFACE}
+----------------------------------</code></pre>"
 # 使用 jq 處理 JSON 並正確編碼
 if command -v jq &> /dev/null; then
     JSON_DATA=$(jq -n \
