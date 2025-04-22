@@ -171,8 +171,8 @@ sudo grep keepalived_check /var/log/syslog
 #!/bin/bash
 
 # Telegram 配置
-BOT_TOKEN="6389956284:AAFjYyMovPQugk12dJ7s7zcimxizD7r639U"
-CHAT_ID="-1002436522206"
+BOT_TOKEN="6389956284:AAFjYyMovPQugk1**************"
+CHAT_ID="-100243***2206"
 HOSTNAME=$(hostname)
 DATE=$(date "+%Y-%m-%d %H:%M:%S")
 
